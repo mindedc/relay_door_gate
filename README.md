@@ -1,6 +1,8 @@
 # Relay Door and Gate — Home Assistant Integration
 
-A custom Home Assistant integration providing a fully-featured **cover entity** for garage doors, gates, and similar mechanisms, with heuristic timing learning, mechanical fault detection, and an event-driven alert system.
+A custom Home Assistant integration providing a fully-featured **cover entity** for garage doors, gates, and similar mechanisms, with heuristic timing learning, mechanical fault detection, and an event-driven alert system. Using sensors and relays are the most flexible and reliable way to interoperate with standard garage doors. The added beneift when using dual sensors is that faults can be detected, including a sudden or gradual change in opening speed indicating broken springs or a mechanism that needs lubrication.
+
+I will publish a blueprint shortly that will make alerting on the various error states simple and easy.
 
 ---
 
@@ -16,6 +18,22 @@ A custom Home Assistant integration providing a fully-featured **cover entity** 
 - **Event-driven alerts** — fires HA bus events; no lock-in to any notification service
 - **Manual operation detection** — dual-sensor mode captures and learns from manual cycles
 - **Timing data persisted** across HA restarts
+
+---
+
+## Physical Installation
+
+Use of this integration is completely at the user's risk. Garage doors and gates can be heavy and dangerous, please use all due caution and assume that any time you are using an automated door for any reason it can be dangerous and life threatening.
+
+The integration assumes you have a minimum of a single switch type entity that tracks state of the garage door. Typically this would be a reed or hall effect sensor and a magnet. This allows detection of open state, close state and either open -> close fault or close -> open fault depending on if the sensor is triggered in the open or closed state. When using two sensors, (one for open, one for closed) the integration can detect a failure to open or close as well as a slowdown in the average speed in either direction indicating a mechanical failure. 
+
+To activate the garage door the integration will trigger a switch (presumably relay) for a defined number of miliseconds or if you have a relay that automatically re-opens it can trigger a push-button type entity. This is a dramatically safer configuration in the rare-but-not-impossible situation that communications with the relay is interrupted or home assistant crashes after the relay is triggered on but before it is triggered off. This could result in a condition where the trigger button is "held down" which may over-ride beam break and other safety sensors. 
+
+In addition to the two options to trigger the garage door via output relay, there is an optional light/siren/buzzer relay that may be triggered on motion of the door with an integrated delay. This is required as a safety feature in some places. Please consult your local laws and regulations. 
+
+Sensors can be any sensor such as reed or hall effect sensors connected to shelly modules, an ESPHome module, zigbee or zwave alarm sensors, etc. Relays can be any device that works with home assistant. Some devices have internal delays and cant achieve very fast pulses, however garage doors seem to be tolerant of longer presses to an extent. Examples of potential devices to use would be shelly modules, serial relay boards, Global Cache module, ESPHome driven relays, Zigbee and Zwave, etc.  The Alarm/Buzzer relay can be equally generic. 
+
+Wire and test that the sensors and relays perform as expected before attempting to use them with the integration.
 
 ---
 
@@ -57,121 +75,6 @@ Polarity is set via radio buttons. No separate inversion flag needed.
 - **Initial Open/Close Time Estimates** — seed values before learning accumulates data (seconds)
 - **Operation Timeout Threshold** — % over learned average before a timeout alert fires (default 10%)
 - Four notification event toggles
-
----
-
-## Notification System
-
-Smart Cover does **not** call any notify service. It fires events on the HA event bus, and you wire those to whatever notification services or automations you want. This means:
-
-- Send alerts to mobile push, SMS, email, Alexa, TTS, etc. — your choice
-- Multiple targets can react to the same event
-- Alert events can trigger other automations (flash a light, lock a door, etc.)
-- No lock-in to any specific provider
-
-### Event Types
-
-| Event | When Fired |
-|---|---|
-| `relay_door_gate_operated` | Door opened or closed (if *notify on open/close* enabled) |
-| `relay_door_gate_alert` | A fault condition detected (controlled by individual toggles) |
-
-### Event Payloads
-
-**`relay_door_gate_operated`**
-```yaml
-entity_id: cover.garage_door
-direction: open        # or "close"
-manual: false          # true if not commanded by HA
-elapsed: 14.3          # seconds (null for manual in single-sensor mode)
-learned_mean: 14.1     # current learned average
-```
-
-**`relay_door_gate_alert`**
-```yaml
-entity_id: cover.garage_door
-alert_type: fast_close      # see table below
-message: "Garage Door closed unexpectedly quickly..."
-detail_state: closed
-```
-
-### Alert Types
-
-| `alert_type` | Trigger | Toggle |
-|---|---|---|
-| `timeout_open` | Door failed to open in time | Notify if door fails to Open or Close |
-| `timeout_close` | Door failed to close in time | Notify if door fails to Open or Close |
-| `fast_close` | Close time anomalously fast — possible spring fault | Notify if door closes too quickly |
-| `slowdown_open` | Multi-week upward trend in open time | Notify if motion slows |
-| `slowdown_close` | Multi-week upward trend in close time | Notify if motion slows |
-
----
-
-## Automation Examples
-
-### Mobile push on any alert
-```yaml
-alias: Garage — Alert Push
-trigger:
-  - platform: event
-    event_type: relay_door_gate_alert
-action:
-  - service: notify.mobile_app_your_phone
-    data:
-      title: "⚠ Garage Door Alert"
-      message: "{{ trigger.event.data.message }}"
-```
-
-### Escalate spring-fault alert
-```yaml
-alias: Garage — Spring Fault
-trigger:
-  - platform: event
-    event_type: relay_door_gate_alert
-    event_data:
-      alert_type: fast_close
-action:
-  - service: notify.mobile_app_your_phone
-    data:
-      title: "🚨 Check Garage Springs"
-      message: "{{ trigger.event.data.message }}"
-  - service: tts.speak
-    target:
-      entity_id: media_player.kitchen
-    data:
-      message: "Warning: the garage door spring may have failed."
-```
-
-### Log every open and close
-```yaml
-alias: Garage — Operation Log
-trigger:
-  - platform: event
-    event_type: relay_door_gate_operated
-action:
-  - service: logbook.log
-    data:
-      name: Garage Door
-      message: >
-        {{ trigger.event.data.direction | capitalize }}
-        in {{ trigger.event.data.elapsed }}s
-        (avg {{ trigger.event.data.learned_mean }}s,
-        manual: {{ trigger.event.data.manual }})
-```
-
-### Persistent notification for any alert
-```yaml
-alias: Garage — Persistent Alert
-trigger:
-  - platform: event
-    event_type: relay_door_gate_alert
-action:
-  - service: persistent_notification.create
-    data:
-      title: "Smart Cover Alert"
-      message: "{{ trigger.event.data.message }}"
-      notification_id: "relay_door_gate_{{ trigger.event.data.alert_type }}"
-```
 
 ---
 
