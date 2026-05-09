@@ -1,0 +1,12 @@
+{
+  "domain": "relay_door_gate",
+  "name": "Relay Door and Gate",
+  "version": "4.0.0",
+  "documentation": "https://github.com/yourusername/relay_door_gate",
+  "issue_tracker": "https://github.com/yourusername/relay_door_gate/issues",
+  "dependencies": ["device_automation"],
+  "codeowners": [],
+  "requirements": [],
+  "iot_class": "local_push",
+  "config_flow": true
+}

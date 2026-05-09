@@ -1,0 +1,220 @@
+{
+  "title": "Relay Door and Gate",
+  "device_automation": {
+    "trigger_type": {
+      "door_opened": "Door opened",
+      "door_closed": "Door closed",
+      "timeout_open": "Door failed to open in time",
+      "timeout_close": "Door failed to close in time",
+      "fast_close": "Door closed abnormally quickly (possible spring fault)",
+      "slowdown_open": "Door opening is progressively slower than normal (wear detected)",
+      "slowdown_close": "Door closing is progressively slower than normal (wear detected)"
+    }
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Relay Door and Gate — Type and Name",
+        "data": {
+          "cover_domain": "Device Type",
+          "name": "Name"
+        },
+        "data_description": {
+          "cover_domain": "Select the type of door or gate this integration will control. This determines the icon and terminology used throughout Home Assistant.",
+          "name": "The name that will appear in Home Assistant for this device, for example 'Garage Door' or 'Side Gate'."
+        }
+      },
+      "relay_mode": {
+        "title": "Relay Door and Gate — Relay & Sensor Mode",
+        "data": {
+          "relay_mode": "Relay Mode",
+          "sensor_mode": "Sensor Configuration",
+          "physical_alarm_enabled": "Alarm on door motion"
+        },
+        "data_description": {
+          "relay_mode": "Relay pulse switches a relay ON then OFF for a set duration. Button press triggers a button entity directly, for smart openers that support it.",
+          "sensor_mode": "Single sensor monitors one limit position and infers the opposite state. Dual sensor monitors both the open and closed limit positions independently, enabling more precise timing and fault detection.",
+          "physical_alarm_enabled": "When enabled, a siren or warning strobe will activate for a set period before the door begins to move. The alarm configuration screen will appear on the next step."
+        }
+      },
+      "relay_config": {
+        "title": "Relay Door and Gate — Relay Configuration",
+        "data": {
+          "relay_entity": "Relay Switch Entity",
+          "relay_pulse_ms": "Relay Pulse Duration"
+        },
+        "data_description": {
+          "relay_entity": "The switch entity wired to your door opener relay input.",
+          "relay_pulse_ms": "How long the relay stays ON before switching OFF, in milliseconds. Most residential openers need 200–500 ms. Openers with a built-in self-cycling mode can use a very short pulse of around 50 ms."
+        }
+      },
+      "button_config": {
+        "title": "Relay Door and Gate — Trigger Button",
+        "description": "Configure the button entity that will trigger your door opener. Home Assistant will press this button to open or close the door.",
+        "data": {
+          "button_entity": "Door Activation Button"
+        },
+        "data_description": {
+          "button_entity": "Select the button entity provided by your door opener integration."
+        }
+      },
+      "single_sensor": {
+        "title": "Relay Door and Gate — Position Sensor",
+        "data": {
+          "sensor_entity": "Door Position Sensor",
+          "sensor_closed_state": "Sensor Reading When Door is Closed"
+        },
+        "data_description": {
+          "sensor_entity": "Binary sensor that detects the door's limit position, typically a reed switch or magnetic contact.",
+          "sensor_closed_state": "Choose whether the sensor reports ON or OFF when the door is fully closed. This depends on your sensor's wiring — normally-open contacts report ON when the magnet is present."
+        }
+      },
+      "dual_sensor": {
+        "title": "Relay Door and Gate — Position Sensors",
+        "data": {
+          "sensor_closed_entity": "Closed Limit Sensor",
+          "sensor_closed_state": "Closed Sensor Reading When Door is Closed",
+          "sensor_open_entity": "Open Limit Sensor",
+          "sensor_open_state": "Open Sensor Reading When Door is Open"
+        },
+        "data_description": {
+          "sensor_closed_entity": "Binary sensor positioned at the fully closed limit of travel.",
+          "sensor_closed_state": "Choose whether this sensor reports ON or OFF when the door reaches the closed position.",
+          "sensor_open_entity": "Binary sensor positioned at the fully open limit of travel.",
+          "sensor_open_state": "Choose whether this sensor reports ON or OFF when the door reaches the open position."
+        }
+      },
+      "alarm_config": {
+        "title": "Relay Door and Gate — Physical Alarm",
+        "description": "Configure the warning device that activates before the door moves and turns off once movement is complete.",
+        "data": {
+          "physical_alarm_delay_s": "Warning Duration Before Door Moves",
+          "physical_alarm_entity": "Warning Device"
+        },
+        "data_description": {
+          "physical_alarm_delay_s": "Number of seconds the alarm sounds or strobe flashes before the door begins to move. Gives bystanders time to clear the path. This warning only activates for Home Assistant commanded movements — local wall button or remote presses will not trigger the alarm.",
+          "physical_alarm_entity": "Switch entity connected to your siren, buzzer, or warning strobe. It will be turned on at the start of the warning period and turned off when the door finishes moving."
+        }
+      },
+      "timing": {
+        "title": "Relay Door and Gate — Timing and Notification",
+        "data": {
+          "initial_open_time": "Initial Open Time Estimate",
+          "initial_close_time": "Initial Close Time Estimate",
+          "error_pct": "Acceptable Error Percentage",
+          "debounce_ms": "Switch Debounce ms"
+        },
+        "data_description": {
+          "initial_open_time": "Your best estimate of how long the door takes to fully open, in seconds. This seeds the learning system until enough real measurements are collected.",
+          "initial_close_time": "Your best estimate of how long the door takes to fully close, in seconds. Open and close times are tracked and learned independently.",
+          "error_pct": "How much longer than the learned average the door is allowed to take before a timeout alert fires. At 10%, a door that normally takes 15 seconds will alert at 16.5 seconds.",
+          "debounce_ms": "How long to ignore repeated triggers from the same sensor after the first activation, in milliseconds. Prevents false short cycle readings caused by sensor contact bounce when the mechanism reaches a limit. Each sensor is debounced independently. Set to 0 to disable."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "user": {
+        "title": "Relay Door and Gate — Type and Name",
+        "data": {
+          "cover_domain": "Device Type",
+          "name": "Name"
+        },
+        "data_description": {
+          "cover_domain": "Select the type of door or gate. This determines the icon and terminology used throughout Home Assistant.",
+          "name": "The name that will appear in Home Assistant for this device."
+        }
+      },
+      "relay_mode": {
+        "title": "Relay Door and Gate — Relay & Sensor Mode",
+        "data": {
+          "relay_mode": "Relay Mode",
+          "sensor_mode": "Sensor Configuration",
+          "physical_alarm_enabled": "Alarm on door motion"
+        },
+        "data_description": {
+          "relay_mode": "Relay pulse switches a relay ON then OFF for a set duration. Button press triggers a button entity directly.",
+          "sensor_mode": "Single sensor monitors one limit position. Dual sensor monitors both the open and closed limit positions independently.",
+          "physical_alarm_enabled": "When enabled, a warning device activates before the door moves. If you change this to enabled the alarm configuration screen will appear on the next step."
+        }
+      },
+      "relay_config": {
+        "title": "Relay Door and Gate — Relay Configuration",
+        "data": {
+          "relay_entity": "Relay Switch Entity",
+          "relay_pulse_ms": "Relay Pulse Duration"
+        },
+        "data_description": {
+          "relay_entity": "The switch entity wired to your door opener relay input.",
+          "relay_pulse_ms": "How long the relay stays ON before switching OFF, in milliseconds."
+        }
+      },
+      "button_config": {
+        "title": "Relay Door and Gate — Trigger Button",
+        "description": "Configure the button entity that will trigger your door opener.",
+        "data": {
+          "button_entity": "Door Activation Button"
+        },
+        "data_description": {
+          "button_entity": "Select the button entity provided by your door opener integration."
+        }
+      },
+      "single_sensor": {
+        "title": "Relay Door and Gate — Position Sensor",
+        "data": {
+          "sensor_entity": "Door Position Sensor",
+          "sensor_closed_state": "Sensor Reading When Door is Closed"
+        },
+        "data_description": {
+          "sensor_entity": "Binary sensor that detects the door's limit position.",
+          "sensor_closed_state": "Choose whether the sensor reports ON or OFF when the door is fully closed."
+        }
+      },
+      "dual_sensor": {
+        "title": "Relay Door and Gate — Position Sensors",
+        "data": {
+          "sensor_closed_entity": "Closed Limit Sensor",
+          "sensor_closed_state": "Closed Sensor Reading When Door is Closed",
+          "sensor_open_entity": "Open Limit Sensor",
+          "sensor_open_state": "Open Sensor Reading When Door is Open"
+        },
+        "data_description": {
+          "sensor_closed_entity": "Binary sensor at the fully closed limit of travel.",
+          "sensor_closed_state": "Choose whether this sensor reports ON or OFF when the door is closed.",
+          "sensor_open_entity": "Binary sensor at the fully open limit of travel.",
+          "sensor_open_state": "Choose whether this sensor reports ON or OFF when the door is open."
+        }
+      },
+      "alarm_config": {
+        "title": "Relay Door and Gate — Physical Alarm",
+        "description": "Configure the warning device that activates before the door moves and turns off once movement is complete.",
+        "data": {
+          "physical_alarm_delay_s": "Warning Duration Before Door Moves",
+          "physical_alarm_entity": "Warning Device"
+        },
+        "data_description": {
+          "physical_alarm_delay_s": "Seconds the alarm runs before the door moves. Only activates for Home Assistant commanded movements.",
+          "physical_alarm_entity": "Switch entity connected to your siren, buzzer, or warning strobe."
+        }
+      },
+      "timing": {
+        "title": "Relay Door and Gate — Timing and Notification",
+        "data": {
+          "initial_open_time": "Initial Open Time Estimate",
+          "initial_close_time": "Initial Close Time Estimate",
+          "error_pct": "Acceptable Error Percentage",
+          "debounce_ms": "Switch Debounce ms",
+          "reset_learned_times": "Reset All Learned Timing Data"
+        },
+        "data_description": {
+          "initial_open_time": "Starting estimate in seconds before real measurements are collected.",
+          "initial_close_time": "Starting estimate in seconds. Open and close times are tracked independently.",
+          "error_pct": "How much longer than the learned average before a timeout alert fires.",
+          "debounce_ms": "How long to ignore repeated triggers from the same sensor after the first activation, in milliseconds. Prevents false short cycle readings from sensor contact bounce. Each sensor is debounced independently. Set to 0 to disable.",
+          "reset_learned_times": "Clears all accumulated timing history and returns to the initial estimates above. Use this after replacing or significantly adjusting the door mechanism."
+        }
+      }
+    }
+  }
+}
